@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains-mono);
+}
+
+/* O fundo tem de ser 100% transparente para funcionar como Browser Source no OBS. */
+html,
+body {
+  background: transparent !important;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-inter), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Entrada do conteúdo quando a música muda (fade + slide). */
+@keyframes track-in {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+    filter: blur(0);
+  }
+}
+
+.animate-track-in {
+  animation: track-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Marquee suave para títulos/artistas que não cabem. */
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(var(--marquee-shift) * -1));
+  }
+}
+
+.marquee-track {
+  display: inline-flex;
+  width: max-content;
+  will-change: transform;
+  animation: marquee-scroll var(--marquee-duration) linear 1.6s infinite;
+}
+
+.marquee-mask {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 6px,
+    #000 calc(100% - 12px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 6px,
+    #000 calc(100% - 12px),
+    transparent 100%
+  );
+}
+
+/* Movimento lento e subtil da capa (zoom + pequena deriva), em vai-e-vem. */
+@keyframes cover-drift {
+  from {
+    transform: scale(1) translate(0, 0);
+  }
+  to {
+    transform: scale(1.14) translate(-2.5%, -2%);
+  }
+}
+
+.animate-cover-drift {
+  animation: cover-drift 16s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes bg-drift {
+  from {
+    transform: scale(1) translate(0, 0);
+  }
+  to {
+    transform: scale(1.1) translate(1.5%, 1%);
+  }
+}
+
+.animate-bg-drift {
+  animation: bg-drift 22s ease-in-out infinite alternate;
+  will-change: transform;
+}
