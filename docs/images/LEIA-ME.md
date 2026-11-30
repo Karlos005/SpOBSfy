@@ -11,6 +11,8 @@
 | `spotify-3-credenciais.png` | Client ID e Client secret (desfocados). |
 | `spotify-token.png` / `twitch-token.png` | Páginas que mostram o refresh token (valores de exemplo). |
 | `chat-exemplo.png` | Ilustração de uma conversa com o bot. |
+| `consola-abrir-no-terminal.png` | Botão direito na pasta `SpOBSfy` com **Abrir no Terminal** realçado (outras pastas desfocadas). |
+| `consola-npm-run-dev.png` | Consola com o `npm run dev` a correr (nome de utilizador e canal desfocados). |
 | `terminal-bot-ligado.png` | Exemplo da linha de log do bot ligado. |
 | `obs-2-propriedades-browser.png` | OBS: propriedades da fonte, com URL, Largura `400` e Altura `150` realçados. |
 | `obs-3-ferramentas-scripts.png` | OBS: menu Ferramentas com **Scripts** realçado. |
@@ -24,8 +26,6 @@ a mostrá-lo sem mais alterações.
 
 | Ficheiro | O que capturar |
 | --- | --- |
-| `consola-abrir-no-terminal.png` | Explorador de Ficheiros: botão direito na pasta `SpOBSfy` com **Abrir no Terminal** realçado; esconde o nome das outras pastas. |
-| `consola-npm-run-dev.png` | Consola com o `npm run dev` a correr (linha **Ready**); esconde o nome de utilizador do Windows no caminho. |
 | `twitch-1-registar-app.png` | Twitch Developer Console → **Register Your Application**: Redirect URL, Category *Chat Bot*, Client Type *Confidential*. |
 | `twitch-2-credenciais.png` | Página da app com o Client ID e **New Secret** (**esconde o secret**). |
 | `obs-1-adicionar-browser.png` | OBS: painel Fontes → **+** → **Browser**. |
