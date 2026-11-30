@@ -1,6 +1,6 @@
 # Imagens do README
 
-## Já prontos (não precisam de ser mudados)
+## Imagens usadas no README
 
 | Ficheiro | O que mostra |
 | --- | --- |
@@ -17,20 +17,12 @@
 | `obs-6-script-adicionado.png` | OBS: janela Scripts com o `obs-autostart.lua` carregado. |
 | `twitch-1a-consola-aplicacoes.png` / `twitch-1b-registar-app.png` | Consola da Twitch: botão para registar a app e o formulário preenchido. |
 | `env-local-exemplo.png` | Exemplo de `.env.local` preenchido (segredos, ID e canal desfocados). |
+| `twitch-2-credenciais.png` | Página «Gerir aplicação» da Twitch com o ID de cliente (desfocado) e **Novo segredo** realçados. |
 | `terminal-bot-ligado.png` | Exemplo da linha de log do bot ligado. |
 | `obs-2-propriedades-browser.png` | OBS: propriedades da fonte, com URL, Largura `400` e Altura `150` realçados. |
 | `obs-3-ferramentas-scripts.png` | OBS: menu Ferramentas com **Scripts** realçado. |
 | `obs-4-janela-scripts.png` | OBS: janela Scripts com o botão **+** realçado. |
 | `obs-5-escolher-ficheiro.png` | Janela de escolha do ficheiro, com o caminho (1) e o `obs-autostart.lua` (2) realçados. |
 
-## Marcadores "PRINT EM FALTA"
-
-Substitui cada um por um print teu, **com exatamente o mesmo nome de ficheiro** (PNG), e o README passa
-a mostrá-lo sem mais alterações.
-
-| Ficheiro | O que capturar |
-| --- | --- |
-| `twitch-2-credenciais.png` | Página da app com o Client ID e **New Secret** (**esconde o secret**). |
-
-Dica: usa a ferramenta de recortes do Windows (`Win + Shift + S`) e recorta só a zona relevante.
+Para trocar uma imagem, guarda a nova com **o mesmo nome de ficheiro** (PNG). Dica: usa a ferramenta de recortes do Windows (`Win + Shift + S`) e recorta só a zona relevante.
 **Nunca mostres Client Secrets, refresh tokens nem o teu nome de utilizador do Windows.**

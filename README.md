@@ -13,10 +13,10 @@ Widget de **"a tocar agora" do Spotify para o OBS**, com **pedidos de músicas p
 - O servidor liga-se **sozinho quando abres o OBS** e desliga-se quando o fechas. *(opcional, Windows)*
 - Feito com Next.js (App Router), TypeScript e Tailwind CSS.
 
-> **Sobre as imagens:** os prints do Spotify, da Twitch, do OBS, do widget e da consola são reais, com os
-> dados pessoais desfocados. O chat e as páginas de token são ilustrações com dados fictícios. Se ainda
-> houver algum **"PRINT EM FALTA"**, substitui-o por um teu, com o mesmo nome de ficheiro, em
-> [`docs/images/`](docs/images/LEIA-ME.md). **Esconde sempre o Client Secret e os tokens** nos prints.
+> **Sobre as imagens:** os prints do Spotify, da Twitch, do OBS, do widget, da consola e do `.env.local`
+> são reais, com os dados pessoais e secretos desfocados. O chat e as páginas de token são ilustrações
+> com dados fictícios. Os ficheiros estão em [`docs/images/`](docs/images/LEIA-ME.md).
+> **Esconde sempre o Client Secret e os tokens** nos prints que partilhares.
 
 ## Índice
 
@@ -322,9 +322,10 @@ O servidor pode ligar-se ao chat da Twitch e deixar os espectadores pedir músic
 
    ![Registar a app na Twitch](docs/images/twitch-1b-registar-app.png)
 
-3. A app criada aparece na lista (②, na imagem anterior). Clica em **Gerir**, copia o **ID de cliente**
-   (*Client ID*) e clica em **Novo segredo** (*New Secret*) para gerar o **Segredo de cliente**
-   (*Client Secret*). **A Twitch só mostra o segredo uma vez**: copia-o logo; se o perderes, gera outro.
+3. A app criada aparece na lista (②, na imagem anterior). Clica em **Gerir**: abre-se a página da app.
+   Copia o **ID de cliente** (*Client ID*) **①** e clica em **Novo segredo** (*New Secret*) **②** para gerar
+   o **Segredo de cliente** (*Client Secret*). **A Twitch só mostra o segredo uma vez**: copia-o logo; se o
+   perderes, gera outro.
 
    ![ID de cliente e segredo da Twitch](docs/images/twitch-2-credenciais.png)
 
