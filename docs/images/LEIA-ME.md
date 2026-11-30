@@ -16,6 +16,7 @@
 | `obs-1a-painel-fontes.png` / `obs-1b-escolher-navegador.png` | OBS: painel Fontes com o **+** e a escolha de **Navegador**. |
 | `obs-6-script-adicionado.png` | OBS: janela Scripts com o `obs-autostart.lua` carregado. |
 | `twitch-1a-consola-aplicacoes.png` / `twitch-1b-registar-app.png` | Consola da Twitch: botão para registar a app e o formulário preenchido. |
+| `env-local-exemplo.png` | Exemplo de `.env.local` preenchido (segredos, ID e canal desfocados). |
 | `terminal-bot-ligado.png` | Exemplo da linha de log do bot ligado. |
 | `obs-2-propriedades-browser.png` | OBS: propriedades da fonte, com URL, Largura `400` e Altura `150` realçados. |
 | `obs-3-ferramentas-scripts.png` | OBS: menu Ferramentas com **Scripts** realçado. |

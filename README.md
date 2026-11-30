@@ -64,6 +64,11 @@ cp .env.example .env.local
 O `.env.local` guarda os segredos e **nunca vai para o git**. Vais preenchê-lo aos poucos nos
 próximos passos.
 
+Para o editar, clica com o botão direito no ficheiro `.env.local` (na pasta do projeto) → **Abrir com** →
+**Bloco de Notas** (ou o VS Code, se o tiveres). Como o nome começa por ponto, se não o vires ativa
+**Ver → Mostrar → Extensões de nomes de ficheiros** e confirma que não se chama `.env.local.txt`.
+Ao [fim do README](#variáveis-do-envlocal) vês como o ficheiro deve ficar.
+
 ---
 
 ## 3. Criar a app no Spotify
@@ -347,6 +352,12 @@ Sem `TWITCH_CHANNEL` o bot fica desligado e tudo o resto funciona como antes.
 ## 9. Referência
 
 ### Variáveis do `.env.local`
+
+Assim deve ficar o `.env.local` depois de preenchido (os valores secretos estão desfocados no print).
+Cada variável numa linha, **sem espaços** à volta do `=` e **sem aspas**:
+
+![Exemplo de um .env.local preenchido, com os valores secretos desfocados](docs/images/env-local-exemplo.png)
+
 
 | Variável | Obrigatória | Descrição |
 | --- | --- | --- |
