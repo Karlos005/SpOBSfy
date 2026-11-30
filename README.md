@@ -1,33 +1,59 @@
 # SpOBSfy
 
-Widget de "now playing" do Spotify para usar como **Browser Source no OBS** (uso pessoal).
-Mostra a capa, o título, o artista e uma barra de progresso que anda suavemente, com fundo
-transparente. Feito com Next.js (App Router), TypeScript e Tailwind CSS. Não usa base de dados
-nem contas de utilizador.
+Widget de **"a tocar agora" do Spotify para o OBS**, com **pedidos de músicas pelo chat da Twitch**
+(`!sr` e `!queue`). Uso pessoal, sem base de dados nem contas de utilizadores.
 
-## 1. Criar a app no Spotify Developer Dashboard
+<p align="center">
+  <img src="docs/images/widget-a-tocar.png" alt="Widget a mostrar capa, título, artista e barra de progresso" width="400">
+</p>
 
-1. Abre <https://developer.spotify.com/dashboard> e entra com a tua conta Spotify.
-2. Clica em **Create app** e dá-lhe um nome e uma descrição à tua escolha.
-3. Em **Redirect URIs** adiciona exatamente:
+- Mostra a capa, o título, o artista e uma barra de progresso que anda suavemente, com fundo
+  transparente (Browser Source do OBS).
+- O chat da Twitch pode pedir músicas (`!sr`) e ver a fila (`!queue`). *(opcional)*
+- O servidor liga-se **sozinho quando abres o OBS** e desliga-se quando o fechas. *(opcional, Windows)*
+- Feito com Next.js (App Router), TypeScript e Tailwind CSS.
 
-   ```
-   http://127.0.0.1:3000/api/spotify/callback
-   ```
+> **Sobre as imagens:** os prints do widget, das páginas de token, do chat e do terminal são gerados
+> a partir do próprio projeto (com dados de exemplo). Os ecrãs do Spotify, da Twitch e do OBS estão
+> marcados como **"PRINT EM FALTA"**: substitui-os pelos teus, com o mesmo nome de ficheiro, em
+> [`docs/images/`](docs/images/LEIA-ME.md). **Esconde sempre o Client Secret** nos prints.
 
-   O Spotify já não aceita `localhost`; tem de ser o IP loopback `127.0.0.1`.
-4. Em **Which API/SDKs are you planning to use?** escolhe **Web API** e guarda.
-5. Abre a app, vai a **Settings** e copia:
-   - **Client ID**
-   - **Client secret** (clica em **View client secret**)
+## Índice
 
-## 2. Correr o projeto
+1. [Requisitos](#1-requisitos)
+2. [Instalar o projeto](#2-instalar-o-projeto)
+3. [Criar a app no Spotify](#3-criar-a-app-no-spotify)
+4. [Ligar a conta do Spotify (refresh token)](#4-ligar-a-conta-do-spotify-refresh-token)
+5. [Testar o widget](#5-testar-o-widget)
+6. [Adicionar ao OBS](#6-adicionar-ao-obs)
+7. [Arrancar o servidor automaticamente com o OBS](#7-arrancar-o-servidor-automaticamente-com-o-obs)
+8. [Chat da Twitch: `!sr` e `!queue` (opcional)](#8-chat-da-twitch-sr-e-queue-opcional)
+9. [Referência](#9-referência)
+10. [Resolução de problemas](#10-resolução-de-problemas)
+
+---
+
+## 1. Requisitos
+
+| O quê | Para quê |
+| --- | --- |
+| [Node.js](https://nodejs.org) **22 ou superior** | Correr o servidor (o bot da Twitch usa o WebSocket nativo do Node 22+). Tem de estar no `PATH`. |
+| [OBS Studio](https://obsproject.com) | Mostrar o widget como Browser Source. |
+| Conta Spotify | Ler o que está a tocar. |
+| Spotify **Premium** | Só para o `!sr` (a API do Spotify só deixa adicionar à fila a contas Premium). |
+| Windows 10/11 | Só para o arranque automático com o OBS (os scripts usam PowerShell). O resto funciona em qualquer sistema. |
+
+---
+
+## 2. Instalar o projeto
 
 ```bash
+git clone https://github.com/Karlos005/SpOBSfy.git
+cd SpOBSfy
 npm install
 ```
 
-Copia o ficheiro de exemplo e preenche-o:
+Cria o ficheiro de configuração a partir do exemplo:
 
 ```bash
 cp .env.example .env.local
@@ -35,65 +61,234 @@ cp .env.example .env.local
 
 (no PowerShell: `Copy-Item .env.example .env.local`)
 
-No `.env.local` preenche, para já, estas três variáveis:
+O `.env.local` guarda os segredos e **nunca vai para o git**. Vais preenchê-lo aos poucos nos
+próximos passos.
 
-| Variável | Valor |
-| --- | --- |
-| `SPOTIFY_CLIENT_ID` | O Client ID da tua app |
-| `SPOTIFY_CLIENT_SECRET` | O Client secret da tua app |
-| `SPOTIFY_REDIRECT_URI` | `http://127.0.0.1:3000/api/spotify/callback` |
+---
 
-Depois arranca o servidor:
+## 3. Criar a app no Spotify
 
-```bash
-npm run dev
-```
+1. Abre <https://developer.spotify.com/dashboard> e entra com a tua conta.
+2. Clica em **Create app**, dá-lhe um nome e uma descrição à tua escolha.
 
-## 3. Obter o refresh token (só uma vez)
+   ![Criar app no dashboard do Spotify](docs/images/spotify-1-criar-app.png)
 
-1. Abre <http://127.0.0.1:3000/api/spotify/login> (usa sempre `127.0.0.1`, não `localhost`).
-2. Aceita as permissões no Spotify (`user-read-currently-playing`, `user-read-playback-state` e
-   `user-modify-playback-state`; esta última só é usada pelo chat da Twitch).
-3. Vais ser levado a uma página que mostra a linha `SPOTIFY_REFRESH_TOKEN=...`. Copia-a para o
-   `.env.local`.
-4. Pára e volta a arrancar o `npm run dev` para o Next.js ler o novo valor.
-
-O refresh token não expira por si; só precisas de repetir este passo se revogares o acesso da app
-na tua conta Spotify.
-
-## 4. Adicionar ao OBS
-
-1. No OBS, adiciona uma fonte **Browser** (Browser Source).
-2. Em **URL** escreve:
+3. Em **Redirect URIs** adiciona **exatamente**:
 
    ```
-   http://127.0.0.1:3000/widget
+   http://127.0.0.1:3000/api/spotify/callback
    ```
 
-3. Em **Width** coloca `400` e em **Height** `150`.
-4. Deixa o **Custom CSS** como está (sem CSS personalizado extra): o fundo da página já é
-   transparente.
+   O Spotify já não aceita `localhost`; tem de ser o IP `127.0.0.1`.
+
+   ![Redirect URI no Spotify](docs/images/spotify-2-redirect-uri.png)
+
+4. Em **Which API/SDKs are you planning to use?** escolhe **Web API** e guarda.
+5. Abre a app → **Settings** e copia o **Client ID** e o **Client secret** (**View client secret**).
+
+   ![Client ID e Client secret](docs/images/spotify-3-credenciais.png)
+
+6. Preenche no `.env.local`:
+
+   | Variável | Valor |
+   | --- | --- |
+   | `SPOTIFY_CLIENT_ID` | O Client ID da tua app |
+   | `SPOTIFY_CLIENT_SECRET` | O Client secret da tua app |
+   | `SPOTIFY_REDIRECT_URI` | `http://127.0.0.1:3000/api/spotify/callback` |
+
+---
+
+## 4. Ligar a conta do Spotify (refresh token)
+
+Isto faz-se **uma vez**.
+
+1. Arranca o servidor:
+
+   ```bash
+   npm run dev
+   ```
+
+2. Abre <http://127.0.0.1:3000/api/spotify/login> (usa sempre `127.0.0.1`, não `localhost`).
+3. Aceita as permissões no Spotify:
+   - `user-read-currently-playing` e `user-read-playback-state`: ler o que está a tocar;
+   - `user-modify-playback-state`: juntar músicas à fila (só usada pelo chat da Twitch).
+4. Vais ser levado a uma página com a linha `SPOTIFY_REFRESH_TOKEN=...`. Copia-a para o `.env.local`.
+
+   ![Página com o refresh token do Spotify](docs/images/spotify-token.png)
+
+5. **Pára e volta a arrancar** o `npm run dev` (Ctrl+C e `npm run dev`) para o servidor ler o novo valor.
+
+O refresh token não expira por si; só tens de repetir este passo se revogares o acesso da app na tua
+conta Spotify, ou se a app passar a precisar de novas permissões.
+
+---
+
+## 5. Testar o widget
+
+Com o servidor a correr e uma música a tocar no Spotify, abre no browser:
+
+<http://127.0.0.1:3000/widget>
+
+Deves ver o cartão do widget. O fundo é transparente, por isso no browser aparece sobre o fundo da
+página. Se não aparecer nada, vê a [resolução de problemas](#10-resolução-de-problemas).
+
+---
+
+## 6. Adicionar ao OBS
+
+1. No OBS, no painel **Fontes** clica em **+** e escolhe **Browser** (Navegador).
+
+   ![Adicionar fonte Browser no OBS](docs/images/obs-1-adicionar-browser.png)
+
+2. Nas propriedades preenche:
+   - **URL**: `http://127.0.0.1:3000/widget`
+   - **Width**: `400` · **Height**: `150`
+   - Deixa o **Custom CSS** como está (sem CSS extra): o fundo da página já é transparente.
+
+   ![Propriedades da fonte Browser](docs/images/obs-2-propriedades-browser.png)
+
+3. Posiciona e redimensiona a fonte na cena como quiseres.
 
 O servidor (`npm run dev`, ou `npm run build` + `npm start`) tem de estar a correr enquanto usas o
-widget.
+widget. Para não te preocupares com isso, passa ao próximo passo.
 
-### Arrancar o servidor automaticamente quando o OBS abre
+---
 
-Em vez de correres o `npm run dev` à mão, podes pedir ao próprio OBS que ligue o servidor. É um passo feito uma única vez:
+## 7. Arrancar o servidor automaticamente com o OBS
 
-1. No OBS, vai a **Ferramentas > Scripts** (Tools > Scripts).
-2. Clica no **+** e escolhe o ficheiro `scripts\obs-autostart.lua` deste projeto.
+Em vez de correres o `npm run dev` à mão, o OBS pode ligar o servidor quando abre e desligá-lo quando
+fecha. É um passo feito **uma única vez** (Windows).
 
-A partir daí, sempre que abres o OBS (pelo ícone normal), o servidor arranca sem janela em segundo plano e, quando fechas o OBS, é parado. Na primeira vez (e sempre que o código mudar) faz primeiro o build, o que demora alguns segundos; o widget só responde depois disso.
+### Instalar o script
 
-Notas:
+1. **Antes de mais**, confirma que já fizeste `npm install` e preencheste o `.env.local` (passos 2 a 4).
+2. No OBS, abre o menu **Ferramentas** (*Tools*) → **Scripts**.
 
-- Se o servidor já estiver a correr na porta 3000 (por exemplo, o `npm run dev`), é reutilizado e não é parado no fim.
-- O arranque é totalmente silencioso (sem janelas). Se o OBS não suportar a forma silenciosa, o script usa uma alternativa que pode piscar uma janela de consola; isso fica registado em Ferramentas > Scripts > Script Log.
-- Os registos ficam em `.next\server.log`, `.next\server.err.log` e `.next\build.log`.
+   ![Menu Ferramentas > Scripts](docs/images/obs-3-ferramentas-scripts.png)
+
+3. No separador **Scripts**, clica no **+** e escolhe o ficheiro `scripts\obs-autostart.lua` desta pasta.
+4. O script aparece na lista, com a descrição *"Liga o servidor do widget Spotify (SpOBSfy) ao abrir o
+   OBS e desliga-o ao fechar."* No **Script Log** deves ver `[SpOBSfy] start-server.ps1 iniciado (sem janela).`
+
+   ![Script carregado no OBS](docs/images/obs-4-script-adicionado.png)
+
+A partir daqui, sempre que abres o OBS (pelo ícone normal), o servidor arranca sem janela em segundo
+plano e, quando fechas o OBS, é parado.
+
+### O que cada script faz
+
+| Ficheiro | Função |
+| --- | --- |
+| `scripts/obs-autostart.lua` | É o que adicionas ao OBS. Ao carregar, corre `start-server.ps1` (sem janela); quando o OBS fecha, corre `stop-server.ps1`. |
+| `scripts/start-server.ps1` | Se a porta 3000 ainda estiver livre: faz `npm run build` quando o código mudou desde o último build (ou ainda não há build) e arranca o servidor em produção em segundo plano. Guarda o PID em `.next\server.pid`. |
+| `scripts/stop-server.ps1` | Pára o servidor que o `start-server.ps1` arrancou (e só esse). |
+
+Também podes correr o `start-server.ps1` e o `stop-server.ps1` à mão, num PowerShell.
+
+### Notas importantes
+
+- **Na primeira vez** (e sempre que o código mudar) o script faz primeiro o build, o que demora alguns
+  segundos. O widget só responde depois disso: se o OBS mostrar o widget em branco, espera um pouco e
+  clica em **Refresh cache of current page** na fonte.
+- **Mudaste o `.env.local`?** O servidor só lê o ficheiro ao arrancar. Fecha e volta a abrir o OBS (ou
+  corre o `stop-server.ps1` e o `start-server.ps1`).
+- **O bot da Twitch só está ligado enquanto o OBS estiver aberto**, porque corre dentro do mesmo servidor.
+- Se o servidor já estiver a correr na porta 3000 (por exemplo, o `npm run dev`), é reutilizado e **não**
+  é parado quando fechas o OBS.
+- O arranque é totalmente silencioso. Se o OBS não suportar a forma sem janela, o script usa uma
+  alternativa que pode piscar uma janela de consola; isso fica registado no Script Log.
+- O `node` e o `npm` têm de estar no `PATH` do Windows. Se instalaste o Node com o OBS aberto, reinicia o OBS.
 - Se mudares o projeto de pasta, volta a adicionar o script no OBS.
 
-### Parâmetros opcionais do URL
+### Onde ver os registos
+
+Estão todos na pasta `.next\` do projeto:
+
+| Ficheiro | Conteúdo |
+| --- | --- |
+| `server.log` | Saída do servidor (inclui as linhas `[twitch] ...` do bot). |
+| `server.err.log` | Erros do servidor. |
+| `build.log` | Saída do build. |
+
+---
+
+## 8. Chat da Twitch: `!sr` e `!queue` (opcional)
+
+O servidor pode ligar-se ao chat da Twitch e deixar os espectadores pedir músicas:
+
+| Comando | O que faz |
+| --- | --- |
+| `!sr <nome ou link do Spotify>` | Pesquisa a música (ou usa o link/URI `spotify:track:...`) e junta-a à fila do Spotify. |
+| `!queue` | Mostra o que está a tocar e as próximas 5 músicas (os pedidos do chat aparecem com `@quem pediu`). |
+
+<p align="center">
+  <img src="docs/images/chat-exemplo.png" alt="Exemplo de conversa com o bot no chat" width="460">
+</p>
+
+**Regras** (as predefinições podem ser mudadas, ver a [tabela de variáveis](#variáveis-do-envlocal)):
+
+- Cada espectador espera 30 s entre pedidos e pode ter até 3 músicas na fila de cada vez.
+- Mods e o broadcaster não têm limites.
+- Músicas repetidas e links de álbuns/playlists são recusados.
+- O bot responde no chat em inglês.
+- O Spotify tem de estar **aberto num dispositivo ativo** (PC, telemóvel...) e a conta tem de ser **Premium**.
+
+### Configuração (uma vez)
+
+1. **Repete o login do Spotify** (passo 4) e atualiza o `SPOTIFY_REFRESH_TOKEN`: o chat precisa da
+   permissão `user-modify-playback-state`, que o token antigo não tem.
+2. Em <https://dev.twitch.tv/console/apps> clica em **Register Your Application**:
+   - **OAuth Redirect URLs**: `http://localhost:3000/api/twitch/callback`
+   - **Category**: `Chat Bot`
+   - **Client Type**: `Confidential`
+
+   ![Registar a app na Twitch](docs/images/twitch-1-registar-app.png)
+
+3. Abre a app criada (**Manage**), copia o **Client ID** e clica em **New Secret** para gerar o **Client Secret**.
+
+   ![Client ID e Client Secret da Twitch](docs/images/twitch-2-credenciais.png)
+
+4. Preenche no `.env.local`: `TWITCH_CHANNEL` (o nome do teu canal, sem `#`), `TWITCH_CLIENT_ID`,
+   `TWITCH_CLIENT_SECRET` e `TWITCH_REDIRECT_URI=http://localhost:3000/api/twitch/callback`.
+5. Com o servidor a correr, abre <http://localhost:3000/api/twitch/login> **com a conta que vai falar
+   no chat**: a tua, ou uma conta de bot se preferires que as mensagens venham de outro nome (nesse caso
+   torna-a moderadora do canal para evitar limites de velocidade). Autoriza e copia a linha
+   `TWITCH_REFRESH_TOKEN=...` para o `.env.local`.
+
+   ![Página com o refresh token da Twitch](docs/images/twitch-token.png)
+
+6. **Reinicia o servidor.** Deves ver no terminal (ou em `.next\server.log`) a linha
+   `[twitch] Ligado ao chat de #teucanal como ...`.
+
+   ![Terminal com o bot ligado](docs/images/terminal-bot-ligado.png)
+
+Sem `TWITCH_CHANNEL` o bot fica desligado e tudo o resto funciona como antes.
+
+> Se a Twitch recusar o `localhost` como Redirect URL, usa o mesmo valor (exato) nos dois sítios: na
+> consola da Twitch e em `TWITCH_REDIRECT_URI`.
+
+---
+
+## 9. Referência
+
+### Variáveis do `.env.local`
+
+| Variável | Obrigatória | Descrição |
+| --- | --- | --- |
+| `SPOTIFY_CLIENT_ID` | sim | Client ID da app do Spotify. |
+| `SPOTIFY_CLIENT_SECRET` | sim | Client secret da app do Spotify. |
+| `SPOTIFY_REDIRECT_URI` | sim | `http://127.0.0.1:3000/api/spotify/callback` (igual ao registado no Spotify). |
+| `SPOTIFY_REFRESH_TOKEN` | sim | Obtido no passo 4. |
+| `WIDGET_KEY` | não | Se definida, o widget e `/api/now-playing` só respondem com `?key=...`. |
+| `TWITCH_CHANNEL` | para o bot | Canal onde o bot escuta. Sem ele o bot fica desligado. |
+| `TWITCH_CLIENT_ID` | para o bot | Client ID da app da Twitch. |
+| `TWITCH_CLIENT_SECRET` | para o bot | Client Secret da app da Twitch. |
+| `TWITCH_REDIRECT_URI` | para o bot | Por omissão `http://localhost:3000/api/twitch/callback`. |
+| `TWITCH_REFRESH_TOKEN` | para o bot | Obtido no passo 8. |
+| `TWITCH_SR_COOLDOWN_SEC` | não | Segundos entre pedidos do mesmo espectador (por omissão `30`). |
+| `TWITCH_SR_MAX_PER_USER` | não | Músicas do mesmo espectador ao mesmo tempo na fila (por omissão `3`). |
+
+### Parâmetros opcionais do URL do widget
 
 | Parâmetro | Exemplo | O que faz |
 | --- | --- | --- |
@@ -103,71 +298,7 @@ Notas:
 
 Podes combinar vários: `http://127.0.0.1:3000/widget?hideOnPause=0&scale=1.25`.
 
-Se definires `WIDGET_KEY`, tanto a página `/widget` como o endpoint `/api/now-playing` rejeitam
-pedidos sem a chave certa.
-
-## Chat da Twitch: `!sr` e `!queue` (opcional)
-
-O servidor pode ligar-se ao chat da Twitch e deixar os espectadores pedir músicas:
-
-| Comando | O que faz |
-| --- | --- |
-| `!sr <nome ou link do Spotify>` | Pesquisa a música (ou usa o link/URI `spotify:track:...`) e junta-a à fila do Spotify. |
-| `!queue` | Mostra o que está a tocar e as próximas 5 músicas (os pedidos do chat aparecem com `@quem pediu`). |
-
-Regras: cada espectador espera 30 s entre pedidos e pode ter até 3 músicas na fila de cada vez
-(configurável); mods e o broadcaster não têm limites. Músicas repetidas e links de álbuns/playlists
-são recusados. O bot responde no chat em inglês.
-
-**Requisitos:** o Spotify tem de ser **Premium** (limitação da API para adicionar à fila), com o
-Spotify aberto num dispositivo ativo, e é preciso **Node.js 22+** (usa o WebSocket nativo).
-
-### Configuração (uma vez)
-
-1. **Repete o login do Spotify** em <http://127.0.0.1:3000/api/spotify/login> e atualiza o
-   `SPOTIFY_REFRESH_TOKEN`: o chat precisa da nova permissão `user-modify-playback-state`.
-2. Em <https://dev.twitch.tv/console/apps> cria uma app (**Register Your Application**):
-   - **OAuth Redirect URLs**: `http://localhost:3000/api/twitch/callback`
-   - **Category**: Chat Bot · **Client Type**: **Confidential**
-   - Copia o **Client ID** e gera um **Client Secret**.
-3. No `.env.local` preenche `TWITCH_CHANNEL` (o teu canal), `TWITCH_CLIENT_ID`,
-   `TWITCH_CLIENT_SECRET` e `TWITCH_REDIRECT_URI` (ver `.env.example`).
-4. Com o servidor a correr, abre <http://localhost:3000/api/twitch/login> **com a conta que vai
-   falar no chat** (a tua, ou uma conta de bot se preferires que as mensagens venham de outro nome;
-   nesse caso torna-a moderadora para evitar limites de velocidade). Copia a linha
-   `TWITCH_REFRESH_TOKEN=...` para o `.env.local`.
-5. Reinicia o servidor. No terminal (e em `.next\server.log` se usares o OBS) aparece
-   `[twitch] Ligado ao chat de #canal como ...`.
-
-Sem `TWITCH_CHANNEL` o bot fica desligado e tudo o resto funciona como antes.
-
-### Notas
-
-- O bot liga-se quando o servidor arranca e religa-se sozinho se a ligação cair. Os tokens da
-  Twitch são renovados automaticamente.
-- A fila do Spotify inclui as músicas que vêm a seguir da playlist/álbum; os pedidos do chat são
-  sempre adicionados antes delas (o Spotify toca primeiro a fila manual).
-- Se `localhost` não funcionar como Redirect URL na tua app da Twitch, usa o mesmo valor (exato) nos
-  dois sítios: na consola da Twitch e em `TWITCH_REDIRECT_URI`.
-
-## Como funciona
-
-- `/api/now-playing` renova o access token com o refresh token (e guarda-o em memória até
-  expirar), consulta o Spotify e devolve JSON limpo. Trata "nada a tocar" (204), token expirado
-  (401, renova e repete uma vez), limite de pedidos (429, respeita o `Retry-After`) e erros de rede.
-- `/widget` pergunta ao servidor de ~3 em ~3 segundos e interpola o progresso localmente entre
-  pedidos, por isso a barra e o tempo andam suaves. Em pausa, a barra congela.
-- Títulos e artistas muito compridos passam a andar em marquee.
-
-## Segurança
-
-- O **Client Secret** e o **refresh token** vivem apenas no `.env.local` e são usados só no
-  servidor (rotas `/api/...`). Nunca são enviados para o browser.
-- O `.env.local` está no `.gitignore`, por isso não vai para o git. Só o `.env.example` (sem
-  segredos) é versionado.
-- Se partilhares o URL do widget fora da tua máquina, define uma `WIDGET_KEY`.
-
-## Scripts
+### Scripts npm
 
 | Comando | O que faz |
 | --- | --- |
@@ -175,3 +306,47 @@ Sem `TWITCH_CHANNEL` o bot fica desligado e tudo o resto funciona como antes.
 | `npm run build` | Build de produção |
 | `npm start` | Corre o build de produção |
 | `npm run lint` | ESLint |
+
+### Como funciona
+
+- `/api/now-playing` renova o access token com o refresh token (e guarda-o em memória até expirar),
+  consulta o Spotify e devolve JSON limpo. Trata "nada a tocar" (204), token expirado (401, renova e
+  repete uma vez), limite de pedidos (429, respeita o `Retry-After`) e erros de rede.
+- `/widget` pergunta ao servidor de ~3 em ~3 segundos e interpola o progresso localmente entre
+  pedidos, por isso a barra e o tempo andam suaves. Em pausa, a barra congela.
+- Títulos e artistas muito compridos passam a andar em marquee.
+- O bot da Twitch arranca com o servidor (`src/instrumentation.ts`), liga-se ao chat por IRC sobre
+  WebSocket, e usa a API do Spotify para pesquisar, juntar à fila e ler a fila. Religa-se sozinho se a
+  ligação cair e renova os tokens da Twitch automaticamente.
+- A fila do Spotify inclui as músicas que vêm a seguir da playlist/álbum; os pedidos do chat são sempre
+  adicionados antes delas (o Spotify toca primeiro a fila manual).
+
+### Segurança
+
+- O **Client Secret** e os **refresh tokens** (Spotify e Twitch) vivem apenas no `.env.local` e são
+  usados só no servidor. Nunca são enviados para o browser.
+- O `.env.local` está no `.gitignore`, por isso não vai para o git. Só o `.env.example` (sem segredos)
+  é versionado.
+- O servidor só escuta em `127.0.0.1` (a tua máquina). Se partilhares o URL do widget fora dela, define
+  uma `WIDGET_KEY`.
+- Nos prints que partilhares, esconde sempre os Client Secrets e os refresh tokens.
+
+---
+
+## 10. Resolução de problemas
+
+| Sintoma | O que fazer |
+| --- | --- |
+| O widget está em branco no OBS | Confirma que o servidor está a correr (abre <http://127.0.0.1:3000/widget> no browser). Com o arranque automático, espera o build terminar (ver `.next\build.log`) e atualiza a fonte. |
+| `/api/now-playing` devolve `config` / "Variáveis de ambiente em falta" | Falta preencher algo no `.env.local`, ou não reiniciaste o servidor depois de o editar. |
+| `auth` / "O Spotify recusou as credenciais" | Client ID/Secret errados ou refresh token revogado: repete o passo 4. |
+| O widget mostra "Nada a tocar" com `hideOnPause=0` | Não há nada a tocar no Spotify, ou está em pausa há muito tempo. Dá play numa música. |
+| O login do Spotify dá "INVALID_CLIENT: Invalid redirect URI" | O `SPOTIFY_REDIRECT_URI` tem de ser **igual** ao registado no dashboard, com `127.0.0.1` e sem barra no fim. |
+| O login diz que o `state` não bate certo | Começa o login de novo, no mesmo browser, e usa o mesmo host do redirect URI (`127.0.0.1` para o Spotify, `localhost` para a Twitch). |
+| Porta 3000 ocupada | Há outro servidor a correr. Fecha-o, ou deixa-o a correr e usa o widget com ele. |
+| `[twitch] ... Bot desativado` no log | Falta `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET` ou `TWITCH_REFRESH_TOKEN`: ver o passo 8. |
+| A Twitch: "redirect_uri does not match" | O `TWITCH_REDIRECT_URI` tem de ser **igual** ao OAuth Redirect URL registado na consola da Twitch. |
+| O bot não responde no chat | Vê o log (`[twitch] ...`). Confirma que `TWITCH_CHANNEL` é o nome certo do canal e que o login da Twitch foi feito com a conta que deve falar. |
+| `!sr` diz que o Spotify não está ativo | Abre o Spotify no PC (ou outro dispositivo) e dá play a algo, para existir um dispositivo ativo. |
+| `!sr` diz "problema de permissões no Spotify" | A conta não é Premium, ou o refresh token é antigo: repete o passo 4. |
+| O OBS não arranca o servidor | Vê o **Script Log** (Ferramentas → Scripts). Confirma que o Node está no `PATH` e que fizeste `npm install`. Os erros ficam em `.next\server.err.log` e `.next\build.log`. |
