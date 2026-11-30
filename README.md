@@ -117,7 +117,7 @@ O servidor pode ligar-se ao chat da Twitch e deixar os espectadores pedir músic
 
 Regras: cada espectador espera 30 s entre pedidos e pode ter até 3 músicas na fila de cada vez
 (configurável); mods e o broadcaster não têm limites. Músicas repetidas e links de álbuns/playlists
-são recusados. O bot responde no chat em português.
+são recusados. O bot responde no chat em inglês.
 
 **Requisitos:** o Spotify tem de ser **Premium** (limitação da API para adicionar à fila), com o
 Spotify aberto num dispositivo ativo, e é preciso **Node.js 22+** (usa o WebSocket nativo).
