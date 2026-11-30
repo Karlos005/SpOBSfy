@@ -52,7 +52,8 @@ npm run dev
 ## 3. Obter o refresh token (só uma vez)
 
 1. Abre <http://127.0.0.1:3000/api/spotify/login> (usa sempre `127.0.0.1`, não `localhost`).
-2. Aceita as permissões no Spotify (`user-read-currently-playing` e `user-read-playback-state`).
+2. Aceita as permissões no Spotify (`user-read-currently-playing`, `user-read-playback-state` e
+   `user-modify-playback-state`; esta última só é usada pelo chat da Twitch).
 3. Vais ser levado a uma página que mostra a linha `SPOTIFY_REFRESH_TOKEN=...`. Copia-a para o
    `.env.local`.
 4. Pára e volta a arrancar o `npm run dev` para o Next.js ler o novo valor.
@@ -104,6 +105,50 @@ Podes combinar vários: `http://127.0.0.1:3000/widget?hideOnPause=0&scale=1.25`.
 
 Se definires `WIDGET_KEY`, tanto a página `/widget` como o endpoint `/api/now-playing` rejeitam
 pedidos sem a chave certa.
+
+## Chat da Twitch: `!sr` e `!queue` (opcional)
+
+O servidor pode ligar-se ao chat da Twitch e deixar os espectadores pedir músicas:
+
+| Comando | O que faz |
+| --- | --- |
+| `!sr <nome ou link do Spotify>` | Pesquisa a música (ou usa o link/URI `spotify:track:...`) e junta-a à fila do Spotify. |
+| `!queue` | Mostra o que está a tocar e as próximas 5 músicas (os pedidos do chat aparecem com `@quem pediu`). |
+
+Regras: cada espectador espera 30 s entre pedidos e pode ter até 3 músicas na fila de cada vez
+(configurável); mods e o broadcaster não têm limites. Músicas repetidas e links de álbuns/playlists
+são recusados. O bot responde no chat em inglês.
+
+**Requisitos:** o Spotify tem de ser **Premium** (limitação da API para adicionar à fila), com o
+Spotify aberto num dispositivo ativo, e é preciso **Node.js 22+** (usa o WebSocket nativo).
+
+### Configuração (uma vez)
+
+1. **Repete o login do Spotify** em <http://127.0.0.1:3000/api/spotify/login> e atualiza o
+   `SPOTIFY_REFRESH_TOKEN`: o chat precisa da nova permissão `user-modify-playback-state`.
+2. Em <https://dev.twitch.tv/console/apps> cria uma app (**Register Your Application**):
+   - **OAuth Redirect URLs**: `http://localhost:3000/api/twitch/callback`
+   - **Category**: Chat Bot · **Client Type**: **Confidential**
+   - Copia o **Client ID** e gera um **Client Secret**.
+3. No `.env.local` preenche `TWITCH_CHANNEL` (o teu canal), `TWITCH_CLIENT_ID`,
+   `TWITCH_CLIENT_SECRET` e `TWITCH_REDIRECT_URI` (ver `.env.example`).
+4. Com o servidor a correr, abre <http://localhost:3000/api/twitch/login> **com a conta que vai
+   falar no chat** (a tua, ou uma conta de bot se preferires que as mensagens venham de outro nome;
+   nesse caso torna-a moderadora para evitar limites de velocidade). Copia a linha
+   `TWITCH_REFRESH_TOKEN=...` para o `.env.local`.
+5. Reinicia o servidor. No terminal (e em `.next\server.log` se usares o OBS) aparece
+   `[twitch] Ligado ao chat de #canal como ...`.
+
+Sem `TWITCH_CHANNEL` o bot fica desligado e tudo o resto funciona como antes.
+
+### Notas
+
+- O bot liga-se quando o servidor arranca e religa-se sozinho se a ligação cair. Os tokens da
+  Twitch são renovados automaticamente.
+- A fila do Spotify inclui as músicas que vêm a seguir da playlist/álbum; os pedidos do chat são
+  sempre adicionados antes delas (o Spotify toca primeiro a fila manual).
+- Se `localhost` não funcionar como Redirect URL na tua app da Twitch, usa o mesmo valor (exato) nos
+  dois sítios: na consola da Twitch e em `TWITCH_REDIRECT_URI`.
 
 ## Como funciona
 
