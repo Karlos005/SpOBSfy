@@ -13,6 +13,9 @@
 | `chat-exemplo.png` | Ilustração de uma conversa com o bot. |
 | `consola-abrir-no-terminal.png` | Botão direito na pasta `SpOBSfy` com **Abrir no Terminal** realçado (outras pastas desfocadas). |
 | `consola-npm-run-dev.png` | Consola com o `npm run dev` a correr (nome de utilizador e canal desfocados). |
+| `obs-1a-painel-fontes.png` / `obs-1b-escolher-navegador.png` | OBS: painel Fontes com o **+** e a escolha de **Navegador**. |
+| `obs-6-script-adicionado.png` | OBS: janela Scripts com o `obs-autostart.lua` carregado. |
+| `twitch-1a-consola-aplicacoes.png` / `twitch-1b-registar-app.png` | Consola da Twitch: botão para registar a app e o formulário preenchido. |
 | `terminal-bot-ligado.png` | Exemplo da linha de log do bot ligado. |
 | `obs-2-propriedades-browser.png` | OBS: propriedades da fonte, com URL, Largura `400` e Altura `150` realçados. |
 | `obs-3-ferramentas-scripts.png` | OBS: menu Ferramentas com **Scripts** realçado. |
@@ -26,10 +29,7 @@ a mostrá-lo sem mais alterações.
 
 | Ficheiro | O que capturar |
 | --- | --- |
-| `twitch-1-registar-app.png` | Twitch Developer Console → **Register Your Application**: Redirect URL, Category *Chat Bot*, Client Type *Confidential*. |
 | `twitch-2-credenciais.png` | Página da app com o Client ID e **New Secret** (**esconde o secret**). |
-| `obs-1-adicionar-browser.png` | OBS: painel Fontes → **+** → **Browser**. |
-| `obs-6-script-adicionado.png` | OBS: janela Scripts com `obs-autostart.lua` carregado (e o Script Log). |
 
 Dica: usa a ferramenta de recortes do Windows (`Win + Shift + S`) e recorta só a zona relevante.
 **Nunca mostres Client Secrets, refresh tokens nem o teu nome de utilizador do Windows.**

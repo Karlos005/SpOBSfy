@@ -13,10 +13,10 @@ Widget de **"a tocar agora" do Spotify para o OBS**, com **pedidos de músicas p
 - O servidor liga-se **sozinho quando abres o OBS** e desliga-se quando o fechas. *(opcional, Windows)*
 - Feito com Next.js (App Router), TypeScript e Tailwind CSS.
 
-> **Sobre as imagens:** os prints do Spotify, do widget e da consola são reais. Os ecrãs da Twitch e do
-> OBS, e os que ainda faltam, estão marcados como **"PRINT EM FALTA"**: substitui-os pelos teus, com o
-> mesmo nome de ficheiro, em [`docs/images/`](docs/images/LEIA-ME.md). O chat e os tokens de exemplo são
-> ilustrações com dados fictícios. **Esconde sempre o Client Secret e os tokens** nos prints.
+> **Sobre as imagens:** os prints do Spotify, da Twitch, do OBS, do widget e da consola são reais, com os
+> dados pessoais desfocados. O chat e as páginas de token são ilustrações com dados fictícios. Se ainda
+> houver algum **"PRINT EM FALTA"**, substitui-o por um teu, com o mesmo nome de ficheiro, em
+> [`docs/images/`](docs/images/LEIA-ME.md). **Esconde sempre o Client Secret e os tokens** nos prints.
 
 ## Índice
 
@@ -174,11 +174,16 @@ página. Se não aparecer nada, vê a [resolução de problemas](#10-resolução
 
 ## 6. Adicionar ao OBS
 
-1. No OBS, no painel **Fontes** clica em **+** e escolhe **Browser** (Navegador).
+1. No OBS, no painel **Fontes** (em baixo, à direita), clica no botão **+**.
 
-   ![Adicionar fonte Browser no OBS](docs/images/obs-1-adicionar-browser.png)
+   ![Painel Fontes do OBS com o botão +](docs/images/obs-1a-painel-fontes.png)
 
-2. Abrem-se as propriedades da fonte. Preenche os 3 campos realçados no print (no OBS em português
+2. Na lista que aparece, escolhe **Navegador** (*Browser*) **①** e clica em **Adicionar um novo Navegador**
+   **②**. Dá-lhe um nome à tua escolha (por exemplo `Spotify`) e confirma.
+
+   ![Adicionar fonte Navegador no OBS](docs/images/obs-1b-escolher-navegador.png)
+
+3. Abrem-se as propriedades da fonte. Preenche os 3 campos realçados no print (no OBS em português
    chamam-se **URL**, **Largura** e **Altura**):
    1. **URL**: `http://127.0.0.1:3000/widget`
    2. **Largura** (*Width*): `400`
@@ -189,7 +194,7 @@ página. Se não aparecer nada, vê a [resolução de problemas](#10-resolução
 
    ![Propriedades da fonte Browser](docs/images/obs-2-propriedades-browser.png)
 
-3. Posiciona e redimensiona a fonte na cena como quiseres.
+4. Posiciona e redimensiona a fonte na cena como quiseres.
 
 O servidor (`npm run dev`, ou `npm run build` + `npm start`) tem de estar a correr enquanto usas o
 widget. Para não te preocupares com isso, passa ao próximo passo.
@@ -299,16 +304,24 @@ O servidor pode ligar-se ao chat da Twitch e deixar os espectadores pedir músic
 
 1. **Repete o login do Spotify** (passo 4) e atualiza o `SPOTIFY_REFRESH_TOKEN`: o chat precisa da
    permissão `user-modify-playback-state`, que o token antigo não tem.
-2. Em <https://dev.twitch.tv/console/apps> clica em **Register Your Application**:
-   - **OAuth Redirect URLs**: `http://localhost:3000/api/twitch/callback`
-   - **Category**: `Chat Bot`
-   - **Client Type**: `Confidential`
+2. Abre <https://dev.twitch.tv/console/apps> (entra com a tua conta da Twitch) e clica em
+   **Regista a tua aplicação** (*Register Your Application*) **①**.
 
-   ![Registar a app na Twitch](docs/images/twitch-1-registar-app.png)
+   ![Consola de aplicações da Twitch](docs/images/twitch-1a-consola-aplicacoes.png)
 
-3. Abre a app criada (**Manage**), copia o **Client ID** e clica em **New Secret** para gerar o **Client Secret**.
+   Preenche o formulário (o **Nome** é à tua escolha) e clica em **Criar** **④**:
+   1. **URL de redirecionamento OAuth** (*OAuth Redirect URLs*): `http://localhost:3000/api/twitch/callback`
+      e clica em **Adicionar** (sem isto o endereço não fica guardado).
+   2. **Categoria** (*Category*): `Chat Bot`.
+   3. **Tipo de cliente** (*Client Type*): `Confidencial` (*Confidential*).
 
-   ![Client ID e Client Secret da Twitch](docs/images/twitch-2-credenciais.png)
+   ![Registar a app na Twitch](docs/images/twitch-1b-registar-app.png)
+
+3. A app criada aparece na lista (②, na imagem anterior). Clica em **Gerir**, copia o **ID de cliente**
+   (*Client ID*) e clica em **Novo segredo** (*New Secret*) para gerar o **Segredo de cliente**
+   (*Client Secret*). **A Twitch só mostra o segredo uma vez**: copia-o logo; se o perderes, gera outro.
+
+   ![ID de cliente e segredo da Twitch](docs/images/twitch-2-credenciais.png)
 
 4. Preenche no `.env.local`: `TWITCH_CHANNEL` (o nome do teu canal, sem `#`), `TWITCH_CLIENT_ID`,
    `TWITCH_CLIENT_SECRET` e `TWITCH_REDIRECT_URI=http://localhost:3000/api/twitch/callback`.
