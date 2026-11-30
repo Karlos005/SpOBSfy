@@ -13,11 +13,6 @@ Widget de **"a tocar agora" do Spotify para o OBS**, com **pedidos de músicas p
 - O servidor liga-se **sozinho quando abres o OBS** e desliga-se quando o fechas. *(opcional, Windows)*
 - Feito com Next.js (App Router), TypeScript e Tailwind CSS.
 
-> **Sobre as imagens:** os prints do Spotify, da Twitch, do OBS, do widget, da consola e do `.env.local`
-> são reais, com os dados pessoais e secretos desfocados. O chat e as páginas de token são ilustrações
-> com dados fictícios. Os ficheiros estão em [`docs/images/`](docs/images/LEIA-ME.md).
-> **Esconde sempre o Client Secret e os tokens** nos prints que partilhares.
-
 ## Índice
 
 1. [Requisitos](#1-requisitos)
@@ -38,6 +33,7 @@ Widget de **"a tocar agora" do Spotify para o OBS**, com **pedidos de músicas p
 | O quê | Para quê |
 | --- | --- |
 | [Node.js](https://nodejs.org) **22 ou superior** | Correr o servidor (o bot da Twitch usa o WebSocket nativo do Node 22+). Tem de estar no `PATH`. |
+| [Git](https://git-scm.com) | Para descarregar o projeto (`git clone`). Sem Git, dá para usar o ZIP (ver o passo 2). |
 | [OBS Studio](https://obsproject.com) | Mostrar o widget como Browser Source. |
 | Conta Spotify | Ler o que está a tocar. |
 | Spotify **Premium** | Só para o `!sr` (a API do Spotify só deixa adicionar à fila a contas Premium). |
@@ -47,19 +43,34 @@ Widget de **"a tocar agora" do Spotify para o OBS**, com **pedidos de músicas p
 
 ## 2. Instalar o projeto
 
-```bash
-git clone https://github.com/Karlos005/SpOBSfy.git
-cd SpOBSfy
-npm install
-```
+Vais escrever alguns comandos numa **consola** (terminal). Se nunca usaste uma, o [passo 4.1](#41-abrir-a-consola-dentro-da-pasta-do-projeto)
+mostra como a abrir numa pasta.
 
-Cria o ficheiro de configuração a partir do exemplo:
+1. **Descarregar o projeto.** Escolhe a pasta onde o queres guardar (por exemplo `Documentos\GitHub`),
+   abre uma consola nessa pasta e escreve:
 
-```bash
-cp .env.example .env.local
-```
+   ```bash
+   git clone https://github.com/Karlos005/SpOBSfy.git
+   ```
 
-(no PowerShell: `Copy-Item .env.example .env.local`)
+   Isto cria a pasta `SpOBSfy`. *(Sem Git: no GitHub clica em **Code → Download ZIP** e extrai o ZIP; a
+   pasta pode chamar-se `SpOBSfy-main`, é a mesma coisa.)*
+
+2. **Instalar as dependências.** Abre uma consola **dentro da pasta `SpOBSfy`** e escreve:
+
+   ```bash
+   npm install
+   ```
+
+   Demora um ou dois minutos e só é preciso fazer uma vez.
+
+3. **Criar o ficheiro de configuração** a partir do exemplo, na mesma consola:
+
+   ```bash
+   copy .env.example .env.local
+   ```
+
+   (no macOS/Linux: `cp .env.example .env.local`)
 
 O `.env.local` guarda os segredos e **nunca vai para o git**. Vais preenchê-lo aos poucos nos
 próximos passos.
@@ -91,6 +102,7 @@ Ao [fim do README](#variáveis-do-envlocal) vês como o ficheiro deve ficar.
 4. Em **Which API/SDKs are you planning to use?** escolhe **Web API** e guarda.
 
    ![Escolher Web API](docs/images/spotify-3-web-api.png)
+
 5. Abre a app → **Settings** e copia o **Client ID** e o **Client secret** (**View client secret**).
 
    ![Client ID e Client secret](docs/images/spotify-3-credenciais.png)
@@ -261,7 +273,7 @@ Também podes correr o `start-server.ps1` e o `stop-server.ps1` à mão, num Pow
 
 - **Na primeira vez** (e sempre que o código mudar) o script faz primeiro o build, o que demora alguns
   segundos. O widget só responde depois disso: se o OBS mostrar o widget em branco, espera um pouco e
-  clica em **Refresh cache of current page** na fonte.
+  usa o botão de atualizar (*Refresh cache of current page*) nas propriedades da fonte.
 - **Mudaste o `.env.local`?** O servidor só lê o ficheiro ao arrancar. Fecha e volta a abrir o OBS (ou
   corre o `stop-server.ps1` e o `start-server.ps1`).
 - **O bot da Twitch só está ligado enquanto o OBS estiver aberto**, porque corre dentro do mesmo servidor.
@@ -307,9 +319,10 @@ O servidor pode ligar-se ao chat da Twitch e deixar os espectadores pedir músic
 
 ### Configuração (uma vez)
 
-1. **Repete o login do Spotify** (passo 4) e atualiza o `SPOTIFY_REFRESH_TOKEN`: o chat precisa da
+1. **Repete o login do Spotify** (passos 4.3 e 4.4) e atualiza o `SPOTIFY_REFRESH_TOKEN`: o chat precisa da
    permissão `user-modify-playback-state`, que o token antigo não tem.
-2. Abre <https://dev.twitch.tv/console/apps> (entra com a tua conta da Twitch) e clica em
+2. Abre <https://dev.twitch.tv/console/apps> (entra com a tua conta da Twitch; a Twitch exige a
+   **autenticação em dois passos** ativada na conta para registar apps) e clica em
    **Regista a tua aplicação** (*Register Your Application*) **①**.
 
    ![Consola de aplicações da Twitch](docs/images/twitch-1a-consola-aplicacoes.png)
@@ -358,7 +371,6 @@ Assim deve ficar o `.env.local` depois de preenchido (os valores secretos estão
 Cada variável numa linha, **sem espaços** à volta do `=` e **sem aspas**:
 
 ![Exemplo de um .env.local preenchido, com os valores secretos desfocados](docs/images/env-local-exemplo.png)
-
 
 | Variável | Obrigatória | Descrição |
 | --- | --- | --- |
@@ -425,6 +437,8 @@ Podes combinar vários: `http://127.0.0.1:3000/widget?hideOnPause=0&scale=1.25`.
 | Sintoma | O que fazer |
 | --- | --- |
 | O widget está em branco no OBS | Confirma que o servidor está a correr (abre <http://127.0.0.1:3000/widget> no browser). Com o arranque automático, espera o build terminar (ver `.next\build.log`) e atualiza a fonte. |
+| `npm` / `git` "não é reconhecido como um comando" | O Node.js (ou o Git) não está instalado, ou instalaste-o com a consola aberta: instala-o, **fecha a consola** e abre outra. |
+| O `.env.local` não faz efeito | Confirma que o ficheiro se chama mesmo `.env.local` (e não `.env.local.txt`), que está na pasta `SpOBSfy`, e reinicia o servidor. |
 | `/api/now-playing` devolve `config` / "Variáveis de ambiente em falta" | Falta preencher algo no `.env.local`, ou não reiniciaste o servidor depois de o editar. |
 | `auth` / "O Spotify recusou as credenciais" | Client ID/Secret errados ou refresh token revogado: repete o passo 4. |
 | O widget mostra "Nada a tocar" com `hideOnPause=0` | Não há nada a tocar no Spotify, ou está em pausa há muito tempo. Dá play numa música. |
