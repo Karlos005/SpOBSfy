@@ -4,7 +4,7 @@ Widget de **"a tocar agora" do Spotify para o OBS**, com **pedidos de músicas p
 (`!sr` e `!queue`). Uso pessoal, sem base de dados nem contas de utilizadores.
 
 <p align="center">
-  <img src="docs/images/widget-a-tocar.png" alt="Widget a mostrar capa, título, artista e barra de progresso" width="400">
+  <img src="docs/images/widget-a-tocar.png" alt="Widget a mostrar capa, título, artista e barra de progresso" width="320">
 </p>
 
 - Mostra a capa, o título, o artista e uma barra de progresso que anda suavemente, com fundo
@@ -13,10 +13,10 @@ Widget de **"a tocar agora" do Spotify para o OBS**, com **pedidos de músicas p
 - O servidor liga-se **sozinho quando abres o OBS** e desliga-se quando o fechas. *(opcional, Windows)*
 - Feito com Next.js (App Router), TypeScript e Tailwind CSS.
 
-> **Sobre as imagens:** os prints do widget, das páginas de token, do chat e do terminal são gerados
-> a partir do próprio projeto (com dados de exemplo). Os ecrãs do Spotify, da Twitch e do OBS estão
-> marcados como **"PRINT EM FALTA"**: substitui-os pelos teus, com o mesmo nome de ficheiro, em
-> [`docs/images/`](docs/images/LEIA-ME.md). **Esconde sempre o Client Secret** nos prints.
+> **Sobre as imagens:** os prints do Spotify, do widget e da consola são reais. Os ecrãs da Twitch e do
+> OBS, e os que ainda faltam, estão marcados como **"PRINT EM FALTA"**: substitui-os pelos teus, com o
+> mesmo nome de ficheiro, em [`docs/images/`](docs/images/LEIA-ME.md). O chat e os tokens de exemplo são
+> ilustrações com dados fictícios. **Esconde sempre o Client Secret e os tokens** nos prints.
 
 ## Índice
 
@@ -84,6 +84,8 @@ próximos passos.
    ![Redirect URI no Spotify](docs/images/spotify-2-redirect-uri.png)
 
 4. Em **Which API/SDKs are you planning to use?** escolhe **Web API** e guarda.
+
+   ![Escolher Web API](docs/images/spotify-3-web-api.png)
 5. Abre a app → **Settings** e copia o **Client ID** e o **Client secret** (**View client secret**).
 
    ![Client ID e Client secret](docs/images/spotify-3-credenciais.png)
@@ -100,26 +102,62 @@ próximos passos.
 
 ## 4. Ligar a conta do Spotify (refresh token)
 
-Isto faz-se **uma vez**.
+Isto faz-se **uma vez**. Vais precisar da **consola** (também chamada *terminal*): é uma janela preta
+onde se escrevem comandos. Não é preciso saber programar, basta seguir os passos.
 
-1. Arranca o servidor:
+### 4.1 Abrir a consola dentro da pasta do projeto
+
+A consola tem de ser aberta **na pasta do projeto**, ou seja, a pasta `SpOBSfy` que foi criada quando
+fizeste o clone (passo 2).
+
+1. Abre o **Explorador de Ficheiros** e encontra a pasta `SpOBSfy` (a que está no sítio onde fizeste o clone).
+2. Clica com o **botão direito do rato na pasta `SpOBSfy`** e escolhe **Abrir no Terminal**.
+
+   ![Botão direito na pasta SpOBSfy e Abrir no Terminal](docs/images/consola-abrir-no-terminal.png)
+
+3. Abre-se uma janela onde a última linha termina em `SpOBSfy>`. Se terminar noutra pasta, fechaste a
+   pasta errada: fecha a janela e repete.
+
+> **Não aparece «Abrir no Terminal»?** (Windows 10, por exemplo.) Abre a pasta `SpOBSfy`, clica na
+> **barra de endereço** do Explorador (onde aparece o caminho da pasta), apaga o texto, escreve `cmd` e
+> carrega em **Enter**. Abre-se uma consola já dentro da pasta certa.
+
+### 4.2 Ligar o servidor com `npm run dev`
+
+1. Na consola escreve o comando abaixo e carrega em **Enter**:
 
    ```bash
    npm run dev
    ```
 
-2. Abre <http://127.0.0.1:3000/api/spotify/login> (usa sempre `127.0.0.1`, não `localhost`).
-3. Aceita as permissões no Spotify:
+2. Espera uns segundos até aparecer **Ready**. A consola fica "ocupada": é normal, quer dizer que o
+   servidor está a correr.
+
+   ![Consola com o npm run dev a correr](docs/images/consola-npm-run-dev.png)
+
+3. **Não feches esta janela** enquanto fazes os próximos passos. Podes minimizá-la.
+
+### 4.3 Fazer o login no Spotify
+
+1. Abre no browser <http://127.0.0.1:3000/api/spotify/login> (usa sempre `127.0.0.1`, não `localhost`).
+2. Aceita as permissões no Spotify:
    - `user-read-currently-playing` e `user-read-playback-state`: ler o que está a tocar;
    - `user-modify-playback-state`: juntar músicas à fila (só usada pelo chat da Twitch).
-4. Vais ser levado a uma página com a linha `SPOTIFY_REFRESH_TOKEN=...`. Copia-a para o `.env.local`.
+3. Vais ser levado a uma página com a linha `SPOTIFY_REFRESH_TOKEN=...`. Copia-a para o `.env.local`
+   e guarda o ficheiro.
 
    ![Página com o refresh token do Spotify](docs/images/spotify-token.png)
 
-5. **Pára e volta a arrancar** o `npm run dev` (Ctrl+C e `npm run dev`) para o servidor ler o novo valor.
+### 4.4 Reiniciar o servidor
 
-O refresh token não expira por si; só tens de repetir este passo se revogares o acesso da app na tua
-conta Spotify, ou se a app passar a precisar de novas permissões.
+Para o servidor ler o novo valor, **pára-o e volta a ligá-lo**: clica na janela da consola, carrega em
+**Ctrl + C** (se perguntar se queres terminar, escreve `S` e Enter) e depois escreve outra vez
+`npm run dev`.
+
+O Spotify indica no dashboard que o refresh token da app tem uma validade de **180 dias**
+(*Refresh Token Lifetime*). Quando o widget deixar de funcionar com o erro `auth`, repete este passo 4.
+Também precisas de o repetir se revogares o acesso da app na tua conta Spotify, ou se a app passar a
+precisar de novas permissões.
 
 ---
 
