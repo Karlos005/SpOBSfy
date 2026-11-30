@@ -178,10 +178,14 @@ página. Se não aparecer nada, vê a [resolução de problemas](#10-resolução
 
    ![Adicionar fonte Browser no OBS](docs/images/obs-1-adicionar-browser.png)
 
-2. Nas propriedades preenche:
-   - **URL**: `http://127.0.0.1:3000/widget`
-   - **Width**: `400` · **Height**: `150`
-   - Deixa o **Custom CSS** como está (sem CSS extra): o fundo da página já é transparente.
+2. Abrem-se as propriedades da fonte. Preenche os 3 campos realçados no print (no OBS em português
+   chamam-se **URL**, **Largura** e **Altura**):
+   1. **URL**: `http://127.0.0.1:3000/widget`
+   2. **Largura** (*Width*): `400`
+   3. **Altura** (*Height*): `150`
+
+   Deixa a **CSS personalizada** como está: o OBS já a preenche com `background-color: rgba(0, 0, 0, 0)`,
+   e o fundo transparente é o que o widget precisa. Clica em **Aceitar**.
 
    ![Propriedades da fonte Browser](docs/images/obs-2-propriedades-browser.png)
 
