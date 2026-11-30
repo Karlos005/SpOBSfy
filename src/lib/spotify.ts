@@ -126,6 +126,8 @@ export const OAUTH_STATE_COOKIE = "spobsfy_oauth_state";
 export const SPOTIFY_SCOPES = [
   "user-read-currently-playing",
   "user-read-playback-state",
+  // Necessário para os pedidos do chat da Twitch (adicionar à fila). Requer Spotify Premium.
+  "user-modify-playback-state",
 ] as const;
 
 const REQUEST_TIMEOUT_MS = 8000;
@@ -426,4 +428,40 @@ export function getNowPlaying(): Promise<NowPlaying> {
     });
   }
   return state.inflight;
+}
+
+/**
+ * Pedido autenticado genérico à Web API do Spotify (usado pela fila de pedidos).
+ * Renova o token uma vez em caso de 401 e respeita o limite de pedidos (429).
+ * Devolve a resposta tal como veio; quem chama trata dos restantes códigos.
+ */
+export async function spotifyRequest(
+  method: "GET" | "POST",
+  url: string,
+  allowRetry = true,
+): Promise<Response> {
+  const remainingMs = state.rateLimitedUntil - Date.now();
+  if (remainingMs > 0) throw new SpotifyRateLimitError(Math.ceil(remainingMs / 1000));
+
+  const accessToken = await getAccessToken();
+  const res = await spotifyFetch(url, {
+    method,
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+
+  if (res.status === 401) {
+    if (!allowRetry) {
+      throw new SpotifyAuthError("O Spotify recusou o access token mesmo depois de o renovar.");
+    }
+    await getAccessToken(true);
+    return spotifyRequest(method, url, false);
+  }
+
+  if (res.status === 429) {
+    const retryAfterSec = parseRetryAfter(res);
+    state.rateLimitedUntil = Date.now() + retryAfterSec * 1000;
+    throw new SpotifyRateLimitError(retryAfterSec);
+  }
+
+  return res;
 }
