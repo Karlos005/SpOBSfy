@@ -204,11 +204,31 @@ fecha. É um passo feito **uma única vez** (Windows).
 
    ![Menu Ferramentas > Scripts](docs/images/obs-3-ferramentas-scripts.png)
 
-3. No separador **Scripts**, clica no **+** e escolhe o ficheiro `scripts\obs-autostart.lua` desta pasta.
-4. O script aparece na lista, com a descrição *"Liga o servidor do widget Spotify (SpOBSfy) ao abrir o
+3. Na janela **Scripts**, no separador **Scripts**, clica no botão **+** (em baixo, à esquerda).
+
+   ![Janela Scripts do OBS](docs/images/obs-4-janela-scripts.png)
+
+4. Abre-se uma janela para escolher o ficheiro. Vai à pasta **`scripts`** dentro da pasta do projeto e
+   escolhe o ficheiro **`obs-autostart.lua`**, depois clica em **Abrir**.
+
+   ![Escolher o ficheiro obs-autostart.lua](docs/images/obs-5-escolher-ficheiro.png)
+
+   **Onde está o script?** Está dentro da pasta onde fizeste o clone do projeto, em:
+
+   ```
+   SpOBSfy\scripts\obs-autostart.lua
+   ```
+
+   Por exemplo, se clonaste o projeto para `Documentos\GitHub` (como no print), o caminho completo é
+   `C:\Users\O_TEU_UTILIZADOR\Documents\GitHub\SpOBSfy\scripts\obs-autostart.lua`.
+   No print: **①** é o caminho da pasta (`Documentos > GitHub > SpOBSfy > scripts`) e **②** é o ficheiro
+   `obs-autostart.lua`. Se não te lembras onde clonaste o projeto, procura a pasta `SpOBSfy` no
+   Explorador de Ficheiros: o script está na subpasta `scripts`.
+
+5. O script aparece na lista, com a descrição *"Liga o servidor do widget Spotify (SpOBSfy) ao abrir o
    OBS e desliga-o ao fechar."* No **Script Log** deves ver `[SpOBSfy] start-server.ps1 iniciado (sem janela).`
 
-   ![Script carregado no OBS](docs/images/obs-4-script-adicionado.png)
+   ![Script carregado no OBS](docs/images/obs-6-script-adicionado.png)
 
 A partir daqui, sempre que abres o OBS (pelo ícone normal), o servidor arranca sem janela em segundo
 plano e, quando fechas o OBS, é parado.
