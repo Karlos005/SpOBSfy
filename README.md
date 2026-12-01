@@ -1,5 +1,7 @@
 # SpOBSfy
 
+[English version](README.en.md)
+
 Widget de **"a tocar agora" do Spotify para o OBS**, com **pedidos de músicas pelo chat da Twitch**
 (`!sr` e `!queue`). Uso pessoal, sem base de dados nem contas de utilizadores.
 
